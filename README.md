@@ -85,7 +85,7 @@ Essa exportação permite configurar tanto o modo distribuído (chamada pela red
 ## Tecnologias e modelos de linguagem
 
 - [n8n](https://n8n.io/): automação, agentes de IA e webhooks HTTP.
-- [NVIDIA](https://build.nvidia.com/): família Nemotron de modelos de linguagem.
+- [NVIDIA NIM](https://build.nvidia.com/): inferência dos modelos Nemotron utilizados pelo Ambientalista e pelo Economista Urbano, via API compatível com OpenAI.
 - [Qwen](https://github.com/QwenLM): família do modelo configurado no Especialista em Mobilidade.
 - [LM Studio](https://lmstudio.ai/): execução local do modelo Qwen do Especialista em Mobilidade, por meio de uma API compatível com OpenAI.
 - OpenAI Chat Model: nó do n8n utilizado para configurar os modelos nos três workflows publicados.
@@ -95,11 +95,11 @@ Essa exportação permite configurar tanto o modo distribuído (chamada pela red
 
 | Agente | Modelo configurado | Ambiente de inferência |
 | --- | --- | --- |
-| Ambientalista | `nvidia/nemotron-3.5-bolt-e4b` | Endpoint a confirmar |
-| Economista Urbano | `nvidia/nemotron-3-ultra-550b-a55b` | Endpoint a confirmar |
+| Ambientalista | `nvidia/nemotron-3.5-bolt-e4b` | NVIDIA NIM |
+| Economista Urbano | `nvidia/nemotron-3-ultra-550b-a55b` | NVIDIA NIM |
 | Especialista em Mobilidade | `qwen/qwen3-4b-2507` | LM Studio (local) |
 
-Os identificadores foram extraídos dos JSONs publicados. A execução local do Qwen via LM Studio foi informada pela equipe. Os endereços dos endpoints, as credenciais e os modelos dos demais agentes precisam ser conferidos nas respectivas instâncias ou exportações.
+Os identificadores foram extraídos dos JSONs publicados. A equipe confirmou o uso do NVIDIA NIM para os modelos Nemotron e do LM Studio para a inferência local do Qwen. O projeto combina, portanto, dois ambientes de inferência. Os endereços dos endpoints, as credenciais e os modelos dos demais agentes precisam ser conferidos nas respectivas instâncias ou exportações.
 
 ## Cenário de aplicação
 
@@ -119,6 +119,7 @@ Os desafios incluem alagamentos, saneamento precário, mobilidade e acessibilida
 
 - Instância do n8n compatível com os nós dos workflows publicados (versão exata não registrada no repositório).
 - Acesso aos modelos de linguagem configurados.
+- Acesso à API do NVIDIA NIM e credencial válida para executar o Ambientalista e o Economista Urbano.
 - LM Studio com o modelo Qwen carregado e servidor local habilitado para executar o Especialista em Mobilidade.
 - Credencial do tipo OpenAI API configurada com o endpoint compatível do provedor utilizado.
 - Credencial Header Auth para o webhook do Especialista em Mobilidade; o nome e o valor do cabeçalho devem corresponder à configuração local.
@@ -134,7 +135,7 @@ Os desafios incluem alagamentos, saneamento precário, mobilidade e acessibilida
    ```
 
 2. Importe os JSONs disponíveis em [workflows/](workflows/) na interface do n8n.
-3. Configure as credenciais e o endpoint dos modelos nos nós OpenAI Chat Model. Para o Especialista em Mobilidade, utilize a URL base da API compatível com OpenAI do LM Studio (incluindo `/v1`), acessível a partir da instância do n8n. Se o n8n estiver em um contêiner ou em outra máquina, use um endereço que alcance o servidor do LM Studio, em vez de presumir que `localhost` funciona.
+3. Configure as credenciais e o endpoint dos modelos nos nós OpenAI Chat Model. Para o Ambientalista e o Economista Urbano, utilize o endpoint da API NVIDIA NIM e sua respectiva credencial. Para o Especialista em Mobilidade, utilize a URL base da API compatível com OpenAI do LM Studio (incluindo `/v1`), acessível a partir da instância do n8n. Se o n8n estiver em um contêiner ou em outra máquina, use um endereço que alcance o servidor do LM Studio, em vez de presumir que `localhost` funciona.
 4. Revise os system prompts e as configurações dos webhooks.
 5. Ative os workflows para utilizar os endpoints de produção.
 
