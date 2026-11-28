@@ -1,106 +1,105 @@
 # CityVision AI
 
-![n8n](https://img.shields.io/badge/n8n-automações-EA4B71?logo=n8n&logoColor=white) ![Status](https://img.shields.io/badge/documentação-em%20desenvolvimento-orange)
+![n8n](https://img.shields.io/badge/n8n-automações-EA4B71?logo=n8n&logoColor=white)
 
-Sistema multiagente de inteligência artificial para planejamento e revitalização urbana sustentável, desenvolvido no contexto da Accenture e do Porto Digital.
+A **CityVision AI** é um sistema multiagente desenvolvido com n8n para apoiar o planejamento e a revitalização urbana sustentável. O projeto simula uma consultoria multidisciplinar na qual um orquestrador coordena sete agentes especializados, reunindo perspectivas urbanísticas, ambientais, sociais, econômicas e de infraestrutura em propostas integradas de intervenção urbana.
 
-## Visão geral
+Desenvolvido no contexto acadêmico da Accenture e do Porto Digital, o sistema explora a colaboração entre agentes de IA, a discussão de conflitos entre propostas e a consolidação de decisões dentro de restrições de orçamento e prazo. As análises são subsídios para planejamento, não pareceres técnicos validados.
 
-A CityVision AI simula uma consultoria multidisciplinar na qual agentes especializados analisam áreas urbanas degradadas e propõem intervenções considerando uso do solo, infraestrutura, mobilidade, meio ambiente, inclusão social e viabilidade econômica.
+## Sumário
 
-O objetivo é integrar diferentes perspectivas em um plano coerente, respeitando as características da área, as necessidades da população e as restrições orçamentárias.
+- [Arquitetura e fluxo](#arquitetura-e-fluxo)
+- [Agentes e workflows](#agentes-e-workflows)
+- [Tecnologias e modelos de linguagem](#tecnologias-e-modelos-de-linguagem)
+- [Cenário de aplicação](#cenário-de-aplicação)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação](#instalação)
+- [Uso](#uso)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Estado do projeto](#estado-do-projeto)
+- [Integrantes](#integrantes)
 
 ## Arquitetura e fluxo
 
-O n8n é utilizado para organizar as interações entre o Orquestrador e os agentes especializados. Cada agente possui um system prompt próprio, com identidade, responsabilidades, regras de comportamento e formato de resposta.
-
-### Rodada de apresentações
-
-O system prompt atual do Orquestrador define a seguinte sequência de chamadas:
+A arquitetura prevê oito workflows independentes no n8n: um para o Orquestrador e um para cada agente especializado. O Orquestrador recebe o briefing, solicita contribuições e conduz a discussão até a consolidação das decisões, encaminhadas ao Apresentador de Projeto.
 
 ```mermaid
 flowchart TD
-    A["Solicitação de apresentação"] --> B["Orquestrador"]
-    B --> C["Urbanista"]
-    C --> D["Engenheiro de Infraestrutura"]
-    D --> E["Especialista em Mobilidade"]
-    E --> F["Ambientalista"]
-    F --> G["Sociólogo Urbano"]
-    G --> H["Economista Urbano"]
-    H --> I["Apresentador de Projeto"]
-    I --> J["Orquestrador: reúne apresentações e encerra a rodada"]
+    A["Briefing"] --> O["Orquestrador"]
+    O <--> U["Urbanista"]
+    O <--> I["Engenheiro de Infraestrutura"]
+    O <--> M["Especialista em Mobilidade"]
+    O <--> V["Ambientalista"]
+    O <--> S["Sociólogo Urbano"]
+    O <--> E["Economista Urbano"]
+    O --> P["Apresentador de Projeto"]
+    P --> R["Plano integrado"]
 ```
 
-O diagrama representa a ordem lógica de chamadas realizadas pelo Orquestrador, não conexões diretas entre os agentes. Caso algum agente falhe, o Orquestrador deve informar a indisponibilidade sem inventar uma resposta.
+O diagrama representa a arquitetura lógica pretendida. O briefing publicado prevê até três rodadas de debate, revisão das propostas, consolidação dos custos e registro das decisões e questões em aberto. A integração completa ainda não pode ser reproduzida apenas com os arquivos publicados.
 
-### Planejamento urbano
+Nos dois workflows exportados, a estrutura verificada é:
 
-O fluxo funcional pretendido é:
+```mermaid
+flowchart LR
+    W["Webhook POST"] --> A["AI Agent"] --> R["Respond to Webhook"]
+    L["Chat Model"] -.-> A
+    C["Calculator — Economista"] -.-> A
+    M["Simple Memory — Economista"] -.-> A
+```
 
-1. Receber o briefing da área urbana, incluindo contexto, objetivos e restrições.
-2. Elaborar o diagnóstico e as propostas de intervenção com os especialistas.
-3. Identificar dependências, divergências e limitações técnicas, sociais, ambientais e econômicas.
-4. Consolidar as decisões e encaminhar as propostas aprovadas ao Apresentador de Projeto.
-5. Gerar um resumo integrado para apresentação pública.
+## Agentes e workflows
+
+| Agente | Responsabilidade | Prompt / briefing | Workflow |
+| --- | --- | --- | --- |
+| Orquestrador | Coordenar o debate e consolidar decisões. | [Briefing](prompts/orquestrador.md) | Pendente |
+| Urbanista | Definir o conceito de requalificação e o uso do solo. | [Prompt](prompts/urbanista.md) | Pendente |
+| Engenheiro de Infraestrutura | Avaliar saneamento, drenagem, redes e viabilidade física. | [Prompt](prompts/engenheiro-infra.md) | Pendente |
+| Especialista em Mobilidade | Propor acessibilidade, transporte e segurança viária. | [Prompt](prompts/especialista-mobilidade.md) | Pendente |
+| Ambientalista | Propor soluções baseadas na natureza e resiliência climática. | [Prompt](prompts/ambientalista.md) | [JSON](workflows/ambientalista.json) |
+| Sociólogo Urbano | Avaliar inclusão, habitação e riscos de gentrificação. | [Prompt](prompts/sociologo-urbano.md) | Pendente |
+| Economista Urbano | Avaliar custos, financiamento e viabilidade econômica. | [Prompt](prompts/economista-urbano.md) | [JSON](workflows/economista-urbano.json) |
+| Apresentador de Projeto | Comunicar as decisões aprovadas em linguagem acessível. | [Prompt](prompts/apresentador-projeto.md) | Pendente |
 
 > [!NOTE]
-> A rodada de apresentações está especificada no prompt publicado do Orquestrador. A sequência de planejamento acima descreve o objetivo funcional do sistema, não um workflow cuja implementação integral já tenha sido verificada. O fluxo executável completo será documentado a partir da exportação do n8n.
-
-## Agentes e system prompts
-
-Os prompts estão disponíveis individualmente na pasta [prompts/](prompts/).
-
-| Agente | Responsabilidade | System prompt |
-| --- | --- | --- |
-| Orquestrador | Coordenar chamadas e reunir contribuições dos especialistas. | [orquestrador.md](prompts/orquestrador.md) |
-| Urbanista | Definir o conceito de requalificação e a organização do uso do solo. | [urbanista.md](prompts/urbanista.md) |
-| Engenheiro de Infraestrutura | Avaliar viabilidade física, saneamento, drenagem e redes urbanas. | [engenheiro-infra.md](prompts/engenheiro-infra.md) |
-| Especialista em Mobilidade | Propor melhorias no transporte, acessibilidade e segurança viária. | [especialista-mobilidade.md](prompts/especialista-mobilidade.md) |
-| Ambientalista | Propor soluções baseadas na natureza e resiliência climática. | [ambientalista.md](prompts/ambientalista.md) |
-| Sociólogo Urbano | Avaliar inclusão social, habitação e riscos de gentrificação. | [sociologo-urbano.md](prompts/sociologo-urbano.md) |
-| Economista Urbano | Analisar custos, financiamento, benefícios e viabilidade econômica. | [economista-urbano.md](prompts/economista-urbano.md) |
-| Apresentador de Projeto | Comunicar as decisões aprovadas em um resumo acessível à população. | [apresentador-projeto.md](prompts/apresentador-projeto.md) |
+> O arquivo `prompts/orquestrador.md` atualmente contém o briefing da simulação de Vila Esperança, com instruções para conduzir a reunião. A mensagem de sistema definitiva do Orquestrador deverá ser conferida no seu workflow.
 
 ## Tecnologias e modelos de linguagem
 
-- [n8n](https://n8n.io/): automação e orquestração dos agentes.
-- LLMs: geração e análise das respostas especializadas.
-- Calculator: ferramenta prevista no prompt do Economista Urbano para cálculos financeiros.
-- Memória de interações: prevista no prompt do Economista Urbano para continuidade das análises.
+- [n8n](https://n8n.io/): automação, agentes de IA e webhooks HTTP.
+- [NVIDIA](https://build.nvidia.com/): família Nemotron de modelos de linguagem.
+- OpenAI Chat Model: nó do n8n utilizado para configurar os modelos nos dois workflows publicados.
+- Calculator e Simple Memory: ferramentas conectadas ao Economista Urbano; a memória está configurada com janela de três interações.
 
-Os nomes, versões, provedores e parâmetros dos modelos efetivamente utilizados em cada agente serão registrados após a conferência dos nós de modelo no workflow exportado.
+| Agente | Modelo configurado |
+| --- | --- |
+| Ambientalista | `nvidia/nemotron-3.5-bolt-e4b` |
+| Economista Urbano | `nvidia/nemotron-3-ultra-550b-a55b` |
 
-## Entradas e saídas
+Os identificadores foram extraídos dos JSONs publicados. O endpoint do provedor, as credenciais e os modelos dos demais agentes precisam ser conferidos nas respectivas instâncias ou exportações.
 
-### Entrada
+## Cenário de aplicação
 
-O sistema recebe solicitações em linguagem natural. Para uma análise urbana, o briefing deve informar, quando disponíveis, a localização, a área, o problema central, os objetivos e o orçamento.
+O [briefing de Vila Esperança](prompts/orquestrador.md) propõe a revitalização de um bairro fictício do Recife. Todos os dados são simulados para fins acadêmicos.
 
-Exemplo ilustrativo de briefing:
+| Característica | Valor |
+| --- | --- |
+| Área | 10 hectares |
+| População | Aproximadamente 300 famílias |
+| Orçamento máximo | R$ 8 milhões |
+| Prazo | 24 meses |
+| Terreno público em debate | 2.000 m² |
 
-```json
-{
-  "pergunta": "Avalie a revitalização sustentável de uma praça urbana de 8000 m² em Ipojuca, com orçamento de R$ 5 milhões."
-}
-```
+Os desafios incluem alagamentos, saneamento precário, mobilidade e acessibilidade, carência de espaços verdes, condições de moradia e risco de deslocamento dos moradores. A equipe deve discutir alternativas para o terreno público (parque, estacionamento ou espaço comunitário), estimar custos, definir prioridades e apresentar um plano por fases, com indicadores, riscos e hipóteses.
 
-O formato JSON acima é ilustrativo; o contrato definitivo de entrada deverá ser confirmado no nó de entrada do workflow.
+## Pré-requisitos
 
-### Saída
+- Instância do n8n compatível com os nós dos workflows publicados (versão exata não registrada no repositório).
+- Acesso aos modelos de linguagem configurados.
+- Credencial do tipo OpenAI API configurada com o endpoint compatível do provedor utilizado.
+- Git para clonar o repositório e, opcionalmente, curl para realizar testes HTTP.
 
-As respostas esperadas incluem diagnósticos, propostas, dependências entre especialistas, alertas, estimativas justificadas e recomendações. O Apresentador de Projeto deve produzir um resumo integrado com problema, visão, intervenções, custos, fases e benefícios, utilizando apenas decisões aprovadas.
-
-Ainda não há uma saída real registrada neste repositório. Os exemplos de execução serão publicados junto às respectivas evidências.
-
-## Execução local
-
-### Pré-requisitos
-
-- Uma instância do n8n em funcionamento.
-- Acesso aos modelos de linguagem configurados no workflow.
-- Credenciais dos serviços e ferramentas utilizados, quando aplicável.
-
-### Importação
+## Instalação
 
 1. Clone o repositório:
 
@@ -109,44 +108,68 @@ Ainda não há uma saída real registrada neste repositório. Os exemplos de exe
    cd N8N-Accenture-PortoDigital
    ```
 
-2. Abra o n8n e importe os arquivos JSON exportados dos workflows (pendentes de publicação).
-3. Configure as credenciais e os modelos de linguagem de acordo com os nós importados.
-4. Confira as mensagens de sistema com os arquivos disponíveis em `prompts/`.
-5. Execute o workflow de teste pelo gatilho configurado e confira a saída.
+2. Importe os JSONs disponíveis em [workflows/](workflows/) na interface do n8n.
+3. Configure as credenciais e o endpoint dos modelos nos nós OpenAI Chat Model.
+4. Revise os system prompts e as configurações dos webhooks.
+5. Ative os workflows para utilizar os endpoints de produção.
+
+A instalação acima permite preparar os dois agentes publicados. A reprodução do sistema completo depende dos outros seis workflows. Não publique chaves de API, tokens ou credenciais.
+
+## Uso
+
+Os dois workflows exportados recebem requisições HTTP POST com o campo `pergunta` no corpo JSON. Os exemplos abaixo utilizam uma instância local do n8n na porta padrão 5678 e workflows ativos.
+
+### Ambientalista
+
+```bash
+curl -X POST http://localhost:5678/webhook/ambientalista \
+  -H 'Content-Type: application/json' \
+  -d '{"pergunta":"Proponha soluções para reduzir alagamentos em Vila Esperança."}'
+```
+
+### Economista Urbano
+
+```bash
+curl -X POST http://localhost:5678/webhook/cityvision/economista \
+  -H 'Content-Type: application/json' \
+  -d '{"pergunta":"Avalie a viabilidade econômica do cenário de Vila Esperança com orçamento de R$ 8 milhões."}'
+```
+
+### Saída
+
+Os nós Respond to Webhook configurados retornam um objeto JSON com os campos `agente` e `resposta`. A resposta contém o texto produzido pelo agente. No Economista, o identificador é `economista_urbano`.
 
 > [!IMPORTANT]
-> A exportação do workflow ainda não está disponível neste repositório. A reprodução integral do sistema depende dessa publicação e da confirmação das configurações de execução. Não publique chaves de API, tokens ou credenciais pessoais.
-
-## Evidências de execução
-
-Esta seção será preenchida com registros reais dos testes, incluindo entradas, respostas dos agentes, resultado integrado e capturas das execuções no n8n. Um vídeo de demonstração poderá ser incluído como alternativa à execução ao vivo.
+> Na exportação atual do Ambientalista, o campo `agente` está configurado como `infraestrutura`. Esse identificador deve ser corrigido antes da integração definitiva. A documentação descreve a configuração existente; os comandos de exemplo não foram executados nesta revisão.
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── README.md
-└── prompts/
-    ├── ambientalista.md
-    ├── apresentador-projeto.md
-    ├── economista-urbano.md
-    ├── engenheiro-infra.md
-    ├── especialista-mobilidade.md
-    ├── orquestrador.md
-    ├── sociologo-urbano.md
-    └── urbanista.md
+├── prompts/
+│   ├── ambientalista.md
+│   ├── apresentador-projeto.md
+│   ├── economista-urbano.md
+│   ├── engenheiro-infra.md
+│   ├── especialista-mobilidade.md
+│   ├── orquestrador.md
+│   ├── sociologo-urbano.md
+│   └── urbanista.md
+└── workflows/
+    ├── ambientalista.json
+    └── economista-urbano.json
 ```
 
-## Estado da documentação
+## Estado do projeto
 
-- [x] System prompts dos oito agentes
-- [x] Descrição do projeto e responsabilidades dos agentes
-- [x] Descrição da rodada de apresentações e fluxo funcional pretendido
-- [ ] Workflow completo do n8n exportado em JSON
-- [ ] Identificação das LLMs utilizadas por agente
-- [ ] Contrato definitivo de entrada e exemplos reais de saída
-- [ ] Evidências de execução e vídeo de backup
-- [ ] Validação das instruções de execução local
+- [x] Documentação dos oito papéis e briefing da simulação.
+- [x] System prompts dos sete agentes especializados.
+- [x] Dois workflows exportados, com modelos e contratos HTTP identificados.
+- [ ] Exportação dos seis workflows restantes e conferência do system prompt do Orquestrador.
+- [ ] Correção do identificador de saída do Ambientalista.
+- [ ] Validação da integração e execução local completa.
+- [ ] Publicação de inputs e outputs reais, capturas de execução e vídeo de demonstração.
 
 ## Integrantes
 
