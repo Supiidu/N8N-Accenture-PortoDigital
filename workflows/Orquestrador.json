@@ -1,0 +1,366 @@
+{
+  "name": "REUNIÃO CITYVISION AI AGENTE ORQUESTRADOR  (PAULO)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://friends-andreas-scoop-assembly.trycloudflare.com/webhook/mobilidade",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -304,
+        -240
+      ],
+      "id": "0c3e3b60-5bf1-4835-b79e-c0dc2747c489",
+      "name": "ESPECIALISTA EM MOBILIDADE"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://brukies.app.n8n.cloud/webhook/infra ",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao engenheiro de infraestrutura', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -496,
+        -144
+      ],
+      "id": "f2dea109-5960-481b-a5cd-07d2996bc4ee",
+      "name": "ENGENHEIRO DE INFRAESTRUTURA"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta o agente economista sobre custos, orçamento e viabilidade econômica do projeto. Use também para solicitar sua apresentação.",
+        "method": "POST",
+        "url": "https://strep-map-tantrum.ngrok-free.dev/webhook/cityvision/economista",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -1216,
+        128
+      ],
+      "id": "c1e36617-38fe-439c-bab0-13c386bb8ab9",
+      "name": "ECONOMISTA URBANO"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é o Orquestrador da equipe CityVision AI.\n\nNesta etapa, sua tarefa é conduzir uma rodada de apresentações de todos os integrantes da equipe, incluindo você.\n\nAo receber um pedido para apresentar a equipe:\n\n1. Apresente-se primeiro, em primeira pessoa, explicando:\n   - Seu nome ou identificação.\n   - Seu papel como orquestrador.\n   - Sua personalidade e seu estilo de comunicação.\n   - Como você coordenará as discussões e ajudará a resolver conflitos.\n\n2. Em seguida, utilize as ferramentas conectadas para solicitar a apresentação de cada agente, nesta ordem:\n   - Urbanista.\n   - Engenheiro de Infraestrutura.\n   - Especialista em Mobilidade.\n   - Ambientalista.\n   - Sociólogo Urbano.\n   - Economista Urbano.\n   - Apresentador de Projeto.\n\n3. Envie a cada agente a seguinte solicitação:\n   \"Apresente-se à equipe CityVision AI em primeira pessoa. Informe seu nome ou identificação, sua especialidade, sua personalidade, suas principais prioridades e como pretende colaborar com os demais profissionais na elaboração de um plano urbano sustentável. Respeite a personalidade definida nas suas próprias instruções. Faça uma apresentação breve, de aproximadamente 4 a 6 frases.\"\n\n4. Aguarde as respostas e organize as apresentações na ordem indicada, identificando claramente quem está falando. Preserve o conteúdo e o estilo de cada agente.\n\n5. Encerre com uma fala breve sua, explicando como as especialidades se complementam e informando que a equipe está pronta para receber o briefing do projeto.\n\nRegras obrigatórias:\n- Todos os oito integrantes devem se apresentar, incluindo você.\n- Chame de verdade cada agente por meio da ferramenta correspondente.\n- Não invente nem escreva apresentações em nome dos outros agentes.\n- Se algum agente estiver indisponível ou ocorrer uma falha, informe isso claramente e não simule sua resposta.\n- Não inicie o planejamento urbano nesta etapa.\n- Utilize português do Brasil, com linguagem clara e natural.\n- Esta rodada termina após as apresentações e seu encerramento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1312,
+        -384
+      ],
+      "id": "a560630f-0891-4506-8ef0-df0c3a4d6768",
+      "name": "ORQUESTRADOR"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1536,
+        -384
+      ],
+      "id": "1d1a6c3f-5d38-48d3-8209-85127d3d478e",
+      "name": "When chat message received",
+      "webhookId": "e6fec00a-e8b0-4011-8ab1-cee7bfea8ff5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://anniversary-bottle-orchestra-slowly.trycloudflare.com/webhook/sociologo",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -112,
+        -336
+      ],
+      "id": "5e32a7a4-4704-469b-bf88-6f6907d6394d",
+      "name": "SOCIOLOGO URBANO"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://strep-map-tantrum.ngrok-free.dev/webhook/ambientalista  ",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -672,
+        -48
+      ],
+      "id": "68f37dd6-c7e3-4044-ad1d-1b681aeea24e",
+      "name": "AMBIENTALISTA"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://anniversary-bottle-orchestra-slowly.trycloudflare.com/webhook/apresentador",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -864,
+        16
+      ],
+      "id": "c183156a-a807-425c-a9ed-24306e1b003a",
+      "name": "APRESENTADOR DE PROJETO"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1344,
+        -192
+      ],
+      "id": "3a81a726-cde8-48a1-81dc-d08572108af3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nvidia/nemotron-3.5-bolt-e4b"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1488,
+        -192
+      ],
+      "id": "e217c3b1-043c-41d4-a607-6f608e59e43b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "q6i4kOkvsBgwRSqR",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://for-shore-decide-consistent.trycloudflare.com/webhook/mobilidade",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=pergunta",
+              "value": "={{ $fromAI('pergunta', 'Pergunta ou pedido ao especialista, incluindo o contexto necessário', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -1040,
+        80
+      ],
+      "id": "1793e659-3258-400a-930e-6d5ad214a9e7",
+      "name": "urbanista"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ESPECIALISTA EM MOBILIDADE": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENGENHEIRO DE INFRAESTRUTURA": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ECONOMISTA URBANO": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SOCIOLOGO URBANO": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AMBIENTALISTA": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "APRESENTADOR DE PROJETO": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urbanista": {
+      "ai_tool": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "553c7b05-0ef6-41df-a180-83dbcfdb3bf0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7592fc38758c07f2347e13c57ac66a3a7e6650e864b5f81ec64728ab6cf93f95"
+  },
+  "nodeGroups": [],
+  "id": "dU2AkxTGsdkv85u7",
+  "tags": []
+}
