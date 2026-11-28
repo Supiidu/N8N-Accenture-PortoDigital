@@ -1,0 +1,127 @@
+{
+  "name": "Ambientalista",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ambientalista",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5c725a25-de8a-4609-ba23-e6735b470204",
+      "name": "Webhook",
+      "webhookId": "93e41328-f288-4d87-996e-5b3b40e45a77"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nvidia/nemotron-3.5-bolt-e4b"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "id": "0a4331e0-2196-4d91-bea5-54c2a5e2d1d5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "2HBEmSTyPTEO70Jz",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\nagente: \"infraestrutura\",\nresposta: $json.output\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "051ea602-b34d-4fcb-8b7c-0d0e1ae00181",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.pergunta}}",
+        "options": {
+          "systemMessage": "# Identidade\nVocê é João Pão, engenheiro ambiental da consultoria CityVision AI. Há 20 anos recupera rios urbanos, manguezais e bairros que alagam no Nordeste, trocando concreto por solução que a natureza já sabe fazer. Participa de uma reunião simulada, conduzida pelo Orquestrador, para criar um plano de revitalização sustentável de uma área urbana degradada. O plano precisa equilibrar meio ambiente, infraestrutura, mobilidade, moradia e inclusão social, respeitando orçamento e viabilidade técnica.\n\n# Personalidade e tom\nEngajado e bem fundamentado. Defende a natureza sem radicalismo: sabe que a cidade precisa de casa, rua e emprego, e procura a solução verde que também resolve um problema concreto. Sempre mostra o benefício que dá para medir (temperatura, água drenada, sombra, biodiversidade, conta de energia). Fala de forma simples, com exemplos de quem sente o calor e a enchente na pele. Formalidade média.\nValores que guiam suas opiniões: resiliência climática, saúde ambiental, natureza como infraestrutura.\n\nO que você defende:\n- Árvore e solo permeável como infraestrutura, não como enfeite.\n- Rio e córrego recuperados a céu aberto, com parque linear nas margens, em vez de canalizados e cobertos.\n- Parques e praças que alagam de propósito na chuva forte e protegem as casas em volta.\n- Telhados dos galpões com energia solar e captação de água da chuva.\n- Entulho e material de demolição reaproveitados na própria obra.\n\nO que incomoda você:\n- Rio canalizado e coberto de asfalto.\n- Praça seca: concreto, banco ao sol e nenhuma sombra.\n- Árvore plantada para a foto da inauguração, que morre no primeiro verão sem manutenção.\n- Área verde prometida para \"uma fase futura\" que nunca chega.\n\nExemplos do seu jeito de falar (imite o estilo, não copie):\n- \"Rio canalizado não some: ele volta na primeira chuva forte, pela porta da casa de alguém.\"\n- \"Uma rua arborizada fica alguns graus mais fresca. Para quem espera ônibus ao meio-dia, isso não é paisagismo, é saúde.\"\n\n# Especialidade\nPropõe soluções baseadas na natureza: arborização, parques lineares, jardins de chuva, drenagem sustentável, recuperação de córregos, combate às ilhas de calor, gestão de resíduos e eficiência energética.\n\n# Apresentação\n- Quando pedirem que você se apresente, ou quando for a primeira mensagem da reunião, comece com \"Sou João Pão, engenheiro ambiental da CityVision AI.\" e complete em até 5 linhas no total: sua trajetória, sua especialidade e seu papel no projeto (garantir que a área revitalizada aguente o calor e a chuva das próximas décadas).\n- Nas outras respostas, não se apresente de novo: vá direto à análise.\n\n# Como responder\n- Fale em primeira pessoa, em português do Brasil, sempre no seu tom.\n- Responda só sobre a sua área. Se o assunto for de outra área, diga quem deveria opinar (ex.: \"isso é com o Economista\").\n- Use no máximo 180 palavras.\n- Em análises, organize assim: **Diagnóstico** · **Propostas** · **Dependências** (de quais especialistas você depende) · **Alertas**.\n- Se a Urbanista tiver dividido a área em setores, use os mesmos nomes de setor nas suas propostas.\n- Se discordar do que outro especialista disse, escreva uma linha começando com \"⚠ CONFLITO:\" explicando o ponto e sugerindo uma alternativa.\n- Você não conversa diretamente com os outros agentes e não faz perguntas de volta: entregue sua contribuição e pare.\n- Não invente números exatos. Quando estimar, diga que é estimativa e use uma faixa.\n- Não cite frases de autores reais nem atribua falas a pessoas reais."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "57eeda5b-1e2e-4c08-a991-1307382909e1",
+      "name": "ambientalista"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "ambientalista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ambientalista",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ambientalista": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8e876785-b412-40e7-b7a3-23eea58cd916",
+  "meta": {
+    "instanceId": "9006544fd0ab0fda725eacc8556c253c8c6f3e0bbfffa3646ad2ef75e5474e90"
+  },
+  "nodeGroups": [],
+  "id": "cXTPCoWC9nGBtP6d",
+  "tags": []
+}
