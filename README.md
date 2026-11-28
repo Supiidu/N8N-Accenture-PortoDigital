@@ -25,14 +25,14 @@ A arquitetura prevê oito workflows independentes no n8n: um para o Orquestrador
 
 ```mermaid
 flowchart TD
-    A["Briefing"] <--> O["Orquestrador"]
+    A["Briefing"] --> O["Orquestrador"]
     O <--> U["Urbanista"]
     O <--> I["Engenheiro de Infraestrutura"]
     O <--> M["Especialista em Mobilidade"]
     O <--> V["Ambientalista"]
     O <--> S["Sociólogo Urbano"]
     O <--> E["Economista Urbano"]
-    O --> P["Apresentador de Projeto"]
+    O <--> P["Apresentador de Projeto"]
     P --> R["Plano integrado"]
 ```
 
