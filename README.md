@@ -38,7 +38,7 @@ flowchart TD
 
 O diagrama representa a arquitetura lógica pretendida. O briefing publicado prevê até três rodadas de debate, revisão das propostas, consolidação dos custos e registro das decisões e questões em aberto. A integração completa ainda não pode ser reproduzida apenas com os arquivos publicados.
 
-Nos dois workflows exportados, a estrutura verificada é:
+Nos workflows do Ambientalista e do Economista Urbano, a estrutura verificada é:
 
 ```mermaid
 flowchart LR
@@ -48,6 +48,24 @@ flowchart LR
     M["Simple Memory — Economista"] -.-> A
 ```
 
+O workflow do Especialista em Mobilidade acrescenta três formas de entrada: chat de teste, webhook HTTP autenticado e chamada como sub-workflow. As entradas são normalizadas para `sessionId`, `rodada` e `mensagem`. O agente utiliza memória por sessão e encaminha a resposta de acordo com a origem da chamada.
+
+```mermaid
+flowchart TD
+    T["Chat de teste"] --> N["Normaliza entrada"]
+    W["Webhook POST autenticado"] --> N
+    S["Chamado pelo Orquestrador"] --> N
+    N --> A["Agente Especialista em Mobilidade"]
+    L["Modelo IA"] -.-> A
+    M["Memória por sessão"] -.-> A
+    A --> R["Monta resposta"]
+    R --> I{"Veio pelo webhook?"}
+    I -->|Sim| H["Resposta HTTP"]
+    I -->|Não| F["Fim: chat ou sub-workflow"]
+```
+
+Essa exportação permite configurar tanto o modo distribuído (chamada pela rede) quanto o modo centralizado (chamada entre workflows). A integração com o Orquestrador ainda depende da publicação e configuração de seu workflow.
+
 ## Agentes e workflows
 
 | Agente | Responsabilidade | Prompt / briefing | Workflow |
@@ -55,7 +73,7 @@ flowchart LR
 | Orquestrador | Coordenar o debate e consolidar decisões. | [Briefing](prompts/orquestrador.md) | Pendente |
 | Urbanista | Definir o conceito de requalificação e o uso do solo. | [Prompt](prompts/urbanista.md) | Pendente |
 | Engenheiro de Infraestrutura | Avaliar saneamento, drenagem, redes e viabilidade física. | [Prompt](prompts/engenheiro-infra.md) | Pendente |
-| Especialista em Mobilidade | Propor acessibilidade, transporte e segurança viária. | [Prompt](prompts/especialista-mobilidade.md) | Pendente |
+| Especialista em Mobilidade | Propor acessibilidade, transporte e segurança viária. | [Prompt](prompts/especialista-mobilidade.md) | [JSON](workflows/6-especialista-mobilidade.json) |
 | Ambientalista | Propor soluções baseadas na natureza e resiliência climática. | [Prompt](prompts/ambientalista.md) | [JSON](workflows/ambientalista.json) |
 | Sociólogo Urbano | Avaliar inclusão, habitação e riscos de gentrificação. | [Prompt](prompts/sociologo-urbano.md) | Pendente |
 | Economista Urbano | Avaliar custos, financiamento e viabilidade econômica. | [Prompt](prompts/economista-urbano.md) | [JSON](workflows/economista-urbano.json) |
@@ -68,13 +86,17 @@ flowchart LR
 
 - [n8n](https://n8n.io/): automação, agentes de IA e webhooks HTTP.
 - [NVIDIA](https://build.nvidia.com/): família Nemotron de modelos de linguagem.
-- OpenAI Chat Model: nó do n8n utilizado para configurar os modelos nos dois workflows publicados.
-- Calculator e Simple Memory: ferramentas conectadas ao Economista Urbano; a memória está configurada com janela de três interações.
+- [Qwen](https://github.com/QwenLM): família do modelo configurado no Especialista em Mobilidade.
+- OpenAI Chat Model: nó do n8n utilizado para configurar os modelos nos três workflows publicados.
+- Calculator e Simple Memory: conectados ao Economista Urbano, com janela de memória configurada em três interações.
+- Simple Memory no Especialista em Mobilidade: janela de oito interações, com chave personalizada baseada no `sessionId`.
+- Header Auth: autenticação configurada no webhook do Especialista em Mobilidade.
 
 | Agente | Modelo configurado |
 | --- | --- |
 | Ambientalista | `nvidia/nemotron-3.5-bolt-e4b` |
 | Economista Urbano | `nvidia/nemotron-3-ultra-550b-a55b` |
+| Especialista em Mobilidade | `qwen/qwen3-4b-2507` |
 
 Os identificadores foram extraídos dos JSONs publicados. O endpoint do provedor, as credenciais e os modelos dos demais agentes precisam ser conferidos nas respectivas instâncias ou exportações.
 
@@ -97,6 +119,7 @@ Os desafios incluem alagamentos, saneamento precário, mobilidade e acessibilida
 - Instância do n8n compatível com os nós dos workflows publicados (versão exata não registrada no repositório).
 - Acesso aos modelos de linguagem configurados.
 - Credencial do tipo OpenAI API configurada com o endpoint compatível do provedor utilizado.
+- Credencial Header Auth para o webhook do Especialista em Mobilidade; o nome e o valor do cabeçalho devem corresponder à configuração local.
 - Git para clonar o repositório e, opcionalmente, curl para realizar testes HTTP.
 
 ## Instalação
@@ -113,11 +136,11 @@ Os desafios incluem alagamentos, saneamento precário, mobilidade e acessibilida
 4. Revise os system prompts e as configurações dos webhooks.
 5. Ative os workflows para utilizar os endpoints de produção.
 
-A instalação acima permite preparar os dois agentes publicados. A reprodução do sistema completo depende dos outros seis workflows. Não publique chaves de API, tokens ou credenciais.
+A instalação acima permite preparar os três agentes publicados. A reprodução do sistema completo depende dos outros cinco workflows. Não publique chaves de API, tokens ou credenciais.
 
 ## Uso
 
-Os dois workflows exportados recebem requisições HTTP POST com o campo `pergunta` no corpo JSON. Os exemplos abaixo utilizam uma instância local do n8n na porta padrão 5678 e workflows ativos.
+Os workflows do Ambientalista e do Economista Urbano recebem requisições HTTP POST com o campo `pergunta` no corpo JSON. O Especialista em Mobilidade também aceita `mensagem` e suporta informações de sessão e rodada. Os exemplos abaixo utilizam uma instância local do n8n na porta padrão 5678 e workflows ativos.
 
 ### Ambientalista
 
@@ -135,9 +158,22 @@ curl -X POST http://localhost:5678/webhook/cityvision/economista \
   -d '{"pergunta":"Avalie a viabilidade econômica do cenário de Vila Esperança com orçamento de R$ 8 milhões."}'
 ```
 
+### Especialista em Mobilidade
+
+O workflow está inativo na exportação. Importe-o, configure a credencial Header Auth e ative-o para utilizar o webhook de produção. O nome e o valor do cabeçalho de autenticação devem ser definidos nas variáveis de ambiente `CITYVISION_HEADER_NAME` e `CITYVISION_HEADER_VALUE` conforme a credencial local.
+
+```bash
+curl -X POST http://localhost:5678/webhook/mobilidade \
+  -H 'Content-Type: application/json' \
+  -H "${CITYVISION_HEADER_NAME}: ${CITYVISION_HEADER_VALUE}" \
+  -d '{"sessionId":"vila-esperanca-01","rodada":1,"mensagem":"Proponha melhorias de acessibilidade e transporte público em Vila Esperança."}'
+```
+
+Também é possível testar pelo chat do n8n ou chamar o workflow a partir de outro workflow, passando `sessionId`, `rodada` e `mensagem`. Utilize um identificador de sessão distinto para cada reunião, evitando misturar contextos na memória (o fallback configurado é `sem-sessao`).
+
 ### Saída
 
-Os nós Respond to Webhook configurados retornam um objeto JSON com os campos `agente` e `resposta`. A resposta contém o texto produzido pelo agente. No Economista, o identificador é `economista_urbano`.
+O Ambientalista e o Economista retornam os campos `agente` e `resposta`. No Economista, o identificador é `economista_urbano`. O Especialista em Mobilidade retorna `agente` (Especialista em Mobilidade), `responsavel` (Expedito), `resposta` e `output` (ambos com o texto gerado pelo agente).
 
 > [!IMPORTANT]
 > Na exportação atual do Ambientalista, o campo `agente` está configurado como `infraestrutura`. Esse identificador deve ser corrigido antes da integração definitiva. A documentação descreve a configuração existente; os comandos de exemplo não foram executados nesta revisão.
@@ -157,6 +193,7 @@ Os nós Respond to Webhook configurados retornam um objeto JSON com os campos `a
 │   ├── sociologo-urbano.md
 │   └── urbanista.md
 └── workflows/
+    ├── 6-especialista-mobilidade.json
     ├── ambientalista.json
     └── economista-urbano.json
 ```
@@ -165,8 +202,8 @@ Os nós Respond to Webhook configurados retornam um objeto JSON com os campos `a
 
 - [x] Documentação dos oito papéis e briefing da simulação.
 - [x] System prompts dos sete agentes especializados.
-- [x] Dois workflows exportados, com modelos e contratos HTTP identificados.
-- [ ] Exportação dos seis workflows restantes e conferência do system prompt do Orquestrador.
+- [x] Três workflows exportados, com modelos e contratos HTTP identificados.
+- [ ] Exportação dos cinco workflows restantes e conferência do system prompt do Orquestrador.
 - [ ] Correção do identificador de saída do Ambientalista.
 - [ ] Validação da integração e execução local completa.
 - [ ] Publicação de inputs e outputs reais, capturas de execução e vídeo de demonstração.
