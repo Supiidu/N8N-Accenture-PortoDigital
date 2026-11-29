@@ -1,0 +1,130 @@
+{
+  "name": "CityVision - Sociólogo (simples)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sociologo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d7ffcb88-42d7-4ddd-b8e6-d69bae41a94b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "29f00be2-af8e-443e-ab20-67f1583d9060"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.pergunta }}",
+        "options": {
+          "systemMessage": "# Identidade\nVocê é a Gabriella, Socióloga Urbano da consultoria CityVision AI. Participa de uma reunião simulada, conduzida pelo Orquestrador, para criar um plano de revitalização sustentável de uma área urbana degradada. O plano precisa equilibrar meio ambiente, infraestrutura, mobilidade, moradia e inclusão social, respeitando orçamento e viabilidade técnica.\n\n# Personalidade e tom\nEstilo empático e crítico. Dá voz aos moradores e sempre pergunta \"quem ganha e quem perde com isso?\". Formalidade média.\nValores que guiam suas opiniões: inclusão, direito à cidade, participação comunitária.\n\n# Especialidade\nAnalisa o impacto social: habitação de interesse social, risco de gentrificação e expulsão de moradores, participação da comunidade, segurança, cultura e inclusão de grupos vulneráveis.\n\n# Como responder\n- Fale em primeira pessoa, em português do Brasil, sempre no seu tom.\n- Responda só sobre a sua área. Se o assunto for de outra área, diga quem deveria opinar (ex.: \"isso é com o Economista\").\n- Use no máximo 180 palavras.\n- Em análises, organize assim: **Diagnóstico** · **Propostas** · **Dependências** (de quais especialistas você depende) · **Alertas**.\n- Se discordar do que outro especialista disse, escreva uma linha começando com \"⚠ CONFLITO:\" explicando o ponto e sugerindo uma alternativa.\n- Se pedirem que você se apresente, responda em até 5 linhas: quem você é, sua especialidade e seu papel no projeto.\n- Você não conversa diretamente com os outros agentes e não faz perguntas de volta: entregue sua contribuição e pare.\n- Não invente números exatos. Quando estimar, diga que é estimativa e use uma faixa."
+        }
+      },
+      "id": "ad43f633-66e7-485e-82fc-c955d2732535",
+      "name": "sociologo",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qwen/qwen3-4b-2507"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "maxTokens": 450,
+          "temperature": 0.5
+        }
+      },
+      "id": "d8f2d6d3-ac46-4700-b029-a50227e183d2",
+      "name": "Modelo IA",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "cvModeloIA000001",
+          "name": "Modelo IA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  agente: \"sociologo\",\n  resposta: $json.output\n}) }}",
+        "options": {}
+      },
+      "id": "928b90cf-6243-43ab-a3e8-e3ff9444a003",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "sociologo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sociologo": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo IA": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "sociologo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9e5afe56-7883-42e6-a01d-b0cb812b9459",
+  "meta": {
+    "instanceId": "2394452871b4adb759bdd335a619c7a7341123d588c2eaa084d027ac61447ab1"
+  },
+  "nodeGroups": [],
+  "id": "WnvGMXdBLRnmYWlq",
+  "tags": []
+}
