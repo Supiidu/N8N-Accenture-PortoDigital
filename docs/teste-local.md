@@ -39,7 +39,7 @@ Campos opcionais: contexto e propostas_anteriores; mensagem é aceita como alias
 
 1. Confirme os modelos, credenciais e os paths dos sete agentes antes de publicar. Publique cada especialista; mantenha o Orquestrador inativo durante os testes individuais.
 2. Envie uma pergunta curta para cada agente; verifique HTTP 200, identificador correto e resposta não vazia. Envie uma pergunta vazia e confirme HTTP 400 sem chamada de LLM. Repita duas perguntas com a mesma sessão e depois com outra; confirme que não há mistura de memória.
-3. Confira a execução do Calculator em uma pergunta quantitativa com dados completos.
+3. Confira a execução do Calculator e da Code Tool específica em uma pergunta quantitativa com dados completos. Use os [exemplos das ferramentas](ferramentas.md), incluindo entradas inválidas. Para o Apresentador, solicite a entrega com tópicos ausentes e confirme o registro das lacunas. Verifique se o task runner de JavaScript está operacional.
 4. Teste o Orquestrador no chat: solicite a apresentação da equipe; depois envie o [briefing de Vila Esperança](../examples/vila-esperanca.md). Verifique no histórico as chamadas HTTP, o tratamento de erros, as rodadas e a consolidação.
 5. Valide os totais, a contingência e o prazo; registre evidências da execução. Só depois considere merge na main e configuração distribuída.
 
