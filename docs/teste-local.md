@@ -46,3 +46,7 @@ Campos opcionais: contexto e propostas_anteriores; mensagem é aceita como alias
 ## Limitações
 
 Simple Memory não deve ser usada em queue mode; para múltiplos workers, substitua por memória persistente compartilhada. A orquestração ainda é guiada por prompt e limite de iterações, não por um loop determinístico; a saída dos especialistas é texto dentro de um contrato JSON, sem parser estruturado de propostas. A compatibilidade de tool calling e os limites de taxa do NVIDIA NIM precisam de teste real. Não exponha webhooks sem autenticação à internet; esta configuração destina-se exclusivamente a testes locais isolados.
+
+## Timeout e retomada de testes
+
+As sete ferramentas HTTP do Orquestrador aguardam até 600 segundos por chamada, com retry do nó desativado. Após timeout ou conexão abortada, não repita a chamada automaticamente: a execução remota pode continuar. As regras de novas tentativas e de concisão são orientadas por prompt, não por controle determinístico. Antes de retestar, encerre execuções pendentes e inicie uma nova sessão de chat. Verifique também os limites globais de execução, do modelo e de eventual proxy; o timeout HTTP não os modifica.
