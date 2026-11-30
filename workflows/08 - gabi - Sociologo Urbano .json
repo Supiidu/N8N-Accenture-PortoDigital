@@ -5,7 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/sociologo",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,13 +17,7 @@
         0,
         0
       ],
-      "webhookId": "29f00be2-af8e-443e-ab20-67f1583d9060",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "29f00be2-af8e-443e-ab20-67f1583d9060"
     },
     {
       "parameters": {

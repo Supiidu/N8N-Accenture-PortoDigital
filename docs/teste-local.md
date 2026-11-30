@@ -5,7 +5,7 @@ Esta branch é um ambiente de teste, não uma versão validada para distribuiç�
 ## Credenciais
 
 - Todos os nós Modelo IA / OpenAI Chat Model referenciam a credencial de NVIDIA NIM já utilizada pelo Economista (`OpenAI account 2`, ID `2HBEmSTyPTEO70Jz`). Base URL: `https://integrate.api.nvidia.com/v1`; Responses API desativada. Confira a credencial local e selecione-a se o ID for diferente.
-- Os sete Webhooks e as sete ferramentas HTTP do Orquestrador usam uma credencial Header Auth compartilhada (`CityVision Token`, ID de referência `cvTokenGrupo0001`). Crie ou selecione uma credencial local do tipo Header Auth com nome de cabeçalho `X-CityVision-Token` e um valor secreto aleatório. Vincule a mesma credencial aos 14 nós. Não versione o valor do segredo.
+- Para testes estritamente locais, os sete Webhooks e as sete ferramentas HTTP do Orquestrador usam Authentication: None. Não é necessário criar CityVision Token ou enviar cabeçalho de autenticação. Antes de ativar os workflows, encerre túneis públicos (ngrok, Cloudflare), bloqueie acesso externo à porta 5678 e confirme que a interface é acessível somente por localhost ou rede privada controlada. Restaure autenticação e HTTPS antes de qualquer exposição externa.
 - As ferramentas HTTP apontam para `http://127.0.0.1:5678/webhook/cityvision/...`, supondo que todos os workflows rodam na mesma instância do n8n. Em ambientes distribuídos, troque as URLs e configure autenticação por máquina.
 
 ## Contrato de entrada e saída
@@ -45,4 +45,4 @@ Campos opcionais: contexto e propostas_anteriores; mensagem é aceita como alias
 
 ## Limitações
 
-Simple Memory não deve ser usada em queue mode; para múltiplos workers, substitua por memória persistente compartilhada. A orquestração ainda é guiada por prompt e limite de iterações, não por um loop determinístico; a saída dos especialistas é texto dentro de um contrato JSON, sem parser estruturado de propostas. A compatibilidade de tool calling e os limites de taxa do NVIDIA NIM precisam de teste real. Não publique webhooks sem autenticação.
+Simple Memory não deve ser usada em queue mode; para múltiplos workers, substitua por memória persistente compartilhada. A orquestração ainda é guiada por prompt e limite de iterações, não por um loop determinístico; a saída dos especialistas é texto dentro de um contrato JSON, sem parser estruturado de propostas. A compatibilidade de tool calling e os limites de taxa do NVIDIA NIM precisam de teste real. Não exponha webhooks sem autenticação à internet; esta configuração destina-se exclusivamente a testes locais isolados.

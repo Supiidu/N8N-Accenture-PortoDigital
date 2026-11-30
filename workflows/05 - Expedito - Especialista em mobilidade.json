@@ -7,7 +7,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/mobilidade",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -19,13 +19,7 @@
         0,
         0
       ],
-      "webhookId": "43a44457-4d9e-557d-ac6f-5e10ed484e54",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "43a44457-4d9e-557d-ac6f-5e10ed484e54"
     },
     {
       "parameters": {

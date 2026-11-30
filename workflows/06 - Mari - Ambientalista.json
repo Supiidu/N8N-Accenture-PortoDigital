@@ -5,7 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/ambientalista",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,13 +17,7 @@
       ],
       "id": "5c725a25-de8a-4609-ba23-e6735b470204",
       "name": "Webhook",
-      "webhookId": "93e41328-f288-4d87-996e-5b3b40e45a77",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "93e41328-f288-4d87-996e-5b3b40e45a77"
     },
     {
       "parameters": {

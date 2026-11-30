@@ -5,7 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/economista",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,13 +17,7 @@
       ],
       "id": "a35b61b5-5f74-4557-a5dc-b4f6f90922e2",
       "name": "Webhook",
-      "webhookId": "298e1e55-2811-48b3-a988-3776ce2c487d",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "298e1e55-2811-48b3-a988-3776ce2c487d"
     },
     {
       "parameters": {

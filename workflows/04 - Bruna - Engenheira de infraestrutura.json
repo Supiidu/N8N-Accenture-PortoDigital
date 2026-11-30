@@ -5,7 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/infraestrutura",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,13 +17,7 @@
       ],
       "id": "ea39e03b-0e0d-4ab0-9a0a-352465e67bdf",
       "name": "Webhook",
-      "webhookId": "ce32cb54-401a-4a7d-858b-2ab71232c2cd",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "ce32cb54-401a-4a7d-858b-2ab71232c2cd"
     },
     {
       "parameters": {

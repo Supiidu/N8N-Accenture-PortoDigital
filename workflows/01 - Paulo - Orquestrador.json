@@ -6,8 +6,7 @@
         "toolDescription": "Consulta o agente Especialista em Mobilidade sobre mobilidade, transporte coletivo, acessibilidade e segurança viária. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/mobilidade",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -40,21 +39,14 @@
         440
       ],
       "id": "0c3e3b60-5bf1-4835-b79e-c0dc2747c489",
-      "name": "ESPECIALISTA EM MOBILIDADE",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "ESPECIALISTA EM MOBILIDADE"
     },
     {
       "parameters": {
         "toolDescription": "Consulta o agente Engenheira de Infraestrutura sobre saneamento, drenagem, redes, execução e viabilidade física. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/infraestrutura",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -87,21 +79,14 @@
         440
       ],
       "id": "f2dea109-5960-481b-a5cd-07d2996bc4ee",
-      "name": "ENGENHEIRO DE INFRAESTRUTURA",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "ENGENHEIRO DE INFRAESTRUTURA"
     },
     {
       "parameters": {
         "toolDescription": "Consulta o agente Economista Urbano sobre custos, contingência, orçamento, financiamento e viabilidade econômica. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/economista",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -134,13 +119,7 @@
         440
       ],
       "id": "c1e36617-38fe-439c-bab0-13c386bb8ab9",
-      "name": "ECONOMISTA URBANO",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "ECONOMISTA URBANO"
     },
     {
       "parameters": {
@@ -179,8 +158,7 @@
         "toolDescription": "Consulta o agente Socióloga Urbana sobre inclusão, habitação, permanência dos moradores e impactos sociais. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/sociologo",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -213,21 +191,14 @@
         440
       ],
       "id": "5e32a7a4-4704-469b-bf88-6f6907d6394d",
-      "name": "SOCIOLOGO URBANO",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "SOCIOLOGO URBANO"
     },
     {
       "parameters": {
         "toolDescription": "Consulta o agente Ambientalista sobre sustentabilidade ambiental, áreas verdes e resiliência climática. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/ambientalista",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -260,21 +231,14 @@
         440
       ],
       "id": "68f37dd6-c7e3-4044-ad1d-1b681aeea24e",
-      "name": "AMBIENTALISTA",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "AMBIENTALISTA"
     },
     {
       "parameters": {
         "toolDescription": "Consulta o agente Apresentador de Projeto sobre apresentação pessoal ou relatório final com decisões aprovadas. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/apresentador",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -307,13 +271,7 @@
         440
       ],
       "id": "c183156a-a807-425c-a9ed-24306e1b003a",
-      "name": "APRESENTADOR DE PROJETO",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "APRESENTADOR DE PROJETO"
     },
     {
       "parameters": {
@@ -360,8 +318,7 @@
         "toolDescription": "Consulta o agente Urbanista sobre uso do solo, distribuição territorial e intervenções urbanas. A ferramenta retorna JSON com agente, sessionId, rodada, fase, status e resposta. Envie uma pergunta autocontida com o contexto e propostas relevantes.",
         "method": "POST",
         "url": "http://127.0.0.1:5678/webhook/cityvision/urbanista",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "none",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -394,13 +351,7 @@
         440
       ],
       "id": "1793e659-3258-400a-930e-6d5ad214a9e7",
-      "name": "urbanista",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "name": "urbanista"
     },
     {
       "parameters": {},

@@ -5,7 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "cityvision/urbanista",
-        "authentication": "headerAuth",
+        "authentication": "none",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,13 +17,7 @@
       ],
       "id": "ccc17d6b-2809-48e9-872b-53f692a266b5",
       "name": "Webhook",
-      "webhookId": "ae36ef78-74d6-48a5-ae60-0847a035edcf",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "cvTokenGrupo0001",
-          "name": "CityVision Token"
-        }
-      }
+      "webhookId": "ae36ef78-74d6-48a5-ae60-0847a035edcf"
     },
     {
       "parameters": {
