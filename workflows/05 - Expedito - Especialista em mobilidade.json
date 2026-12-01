@@ -34,7 +34,7 @@
             {
               "id": "c17a1000-2026-4000-8000-000000000512",
               "name": "rodada",
-              "value": "={{ Math.max(1, Math.min(3, Math.floor(Number($json.body?.rodada ?? $json.rodada ?? 1)) || 1)) }}",
+              "value": "={{ Math.max(1, Math.min(5, Math.floor(Number($json.body?.rodada ?? $json.rodada ?? 1)) || 1)) }}",
               "type": "number"
             },
             {
