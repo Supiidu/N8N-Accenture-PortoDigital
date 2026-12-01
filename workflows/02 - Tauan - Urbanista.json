@@ -276,13 +276,13 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($('Normalizar resposta').first().json) }}",
+        "responseBody": "={{ $('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json : $('Resposta de entrada inválida').first().json }}",
         "options": {
-          "responseCode": "={{ $('Normalizar resposta').first().json.status === 'erro' ? 400 : 200 }}"
+          "responseCode": "={{ ($('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json.status : 'erro') === 'erro' ? 400 : 200 }}"
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "typeVersion": 1.1,
       "position": [
         1560,
         0
