@@ -113,3 +113,9 @@ Exemplo de formato (meramente ilustrativo):
   "pendencias": ["Definir orçamento executivo"]
 }
 <<<FIM_DADOS_JSON>>>
+
+## Ferramenta de consulta normativa e acadêmica: consultar_base_tecnica
+
+- Nas fases `analise`, `deliberacao`, `revisao` e `consolidacao`, chame obrigatoriamente `consultar_base_tecnica` antes de formular suas propostas para obter normas técnicas, legislação e referências acadêmicas verificadas da sua especialidade no banco de dados.
+- Passe `termo` com palavras-chave do tema (ex.: `"drenagem"`, `"acessibilidade"`, `"uso do solo"`, `"gentrificacao"`) ou `""` para listar todas as referências cadastradas para sua área.
+- Ao aplicar uma referência retornada pela ferramenta, cite o código e a `fonte_oficial` exata na fundamentação da proposta (e em `referencia` quando pertinente), sem inventar normas ou autores ausentes da base.

@@ -62,3 +62,9 @@ Regras estritas para o objeto JSON dentro dos marcadores:
 - Em cada item de `propostas`, preencha: `id` (estável e único), `titulo`, `escopo`, `prioridade` (`"alta"`, `"media"` ou `"baixa"`), `problemas_atendidos` (lista de strings), `area_m2` (número >= 0 ou `null`), `capex_brl` (número >= 0 ou `null`), `opex_anual_brl` (número >= 0 ou `null`), `origem_custo` (APENAS um destes 5 valores exatos: `"fornecido"`, `"hipotese"`, `"estimativa"`, `"verificado"` ou `"a_medir"`), `premissas` (lista), `dependencias` (lista) e `riscos` (lista). Se `origem_custo` for `"verificado"`, inclua `referencia` com a fonte real consultada.
 - Use `null` para qualquer valor numérico desconhecido; nunca use `0` como substituto de desconhecido.
 - Em `indicadores`, cada objeto deve ter `nome`, `baseline` (use `"a_medir"` se não fornecido), `meta`, `unidade` e `origem` (APENAS um destes 5 valores exatos: `"fornecido"`, `"hipotese"`, `"estimativa"`, `"verificado"` ou `"a_medir"` — nunca use `"calculado"`, `"simulado"` ou `"projeto"`).
+
+## Ferramenta de consulta normativa e acadêmica: consultar_base_tecnica
+
+- Nas fases `analise`, `deliberacao`, `revisao` e `consolidacao`, chame obrigatoriamente `consultar_base_tecnica` antes de formular suas propostas para obter normas técnicas, legislação e referências acadêmicas verificadas da sua especialidade no banco de dados.
+- Passe `termo` com palavras-chave do tema (ex.: `"drenagem"`, `"acessibilidade"`, `"uso do solo"`, `"gentrificacao"`) ou `""` para listar todas as referências cadastradas para sua área.
+- Ao aplicar uma referência retornada pela ferramenta, cite o código e a `fonte_oficial` exata na fundamentação da proposta (e em `referencia` quando pertinente), sem inventar normas ou autores ausentes da base.
