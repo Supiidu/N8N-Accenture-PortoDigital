@@ -276,9 +276,9 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json : $('Resposta de entrada inválida').first().json) }}",
+        "responseBody": "={{ $json.payload || JSON.stringify($json) }}",
         "options": {
-          "responseCode": "={{ ($('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json.status : 'erro') === 'erro' ? 400 : 200 }}"
+          "responseCode": "={{ (JSON.parse($json.payload || JSON.stringify($json)).status === 'erro') ? 400 : 200 }}"
         }
       },
       "id": "928b90cf-6243-43ab-a3e8-e3ff9444a003",
@@ -309,7 +309,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH ins AS (\n  INSERT INTO cityvision.agent_calls (\n    meeting_id, agente, fase, rodada, task_key, attempt, n8n_execution_id,\n    estado, modelo, duracao_ms, request_payload, response_payload, finished_at\n  )\n  SELECT\n    m.id,\n    'sociologo_urbano',\n    $2,\n    $3::int,\n    $4,\n    1,\n    $5,\n    CASE WHEN $6 = 'ok' THEN 'concluida' ELSE 'falhou' END,\n    'nvidia/nemotron-3.5-bolt-e4b',\n    GREATEST(0, $7::int),\n    $8::jsonb,\n    $9::jsonb,\n    NOW()\n  FROM cityvision.meetings m\n  WHERE $1 ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'\n    AND m.id = $1::uuid\n  ON CONFLICT (meeting_id, task_key, attempt) DO UPDATE SET\n    estado = EXCLUDED.estado,\n    duracao_ms = EXCLUDED.duracao_ms,\n    response_payload = EXCLUDED.response_payload,\n    finished_at = NOW()\n  RETURNING id AS call_id\n)\nSELECT COALESCE((SELECT call_id::text FROM ins LIMIT 1), '') AS call_id;",
+        "query": "WITH ins AS (\n  INSERT INTO cityvision.agent_calls (\n    meeting_id, agente, fase, rodada, task_key, attempt, n8n_execution_id,\n    estado, modelo, duracao_ms, request_payload, response_payload, finished_at\n  )\n  SELECT\n    m.id,\n    'sociologo_urbano',\n    $2,\n    $3::int,\n    $4,\n    1,\n    $5,\n    CASE WHEN $6 = 'ok' THEN 'concluida' ELSE 'falhou' END,\n    'nvidia/nemotron-3.5-bolt-e4b',\n    GREATEST(0, $7::int),\n    $8::jsonb,\n    $9::jsonb,\n    NOW()\n  FROM cityvision.meetings m\n  WHERE $1 ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'\n    AND m.id = $1::uuid\n  ON CONFLICT (meeting_id, task_key, attempt) DO UPDATE SET\n    estado = EXCLUDED.estado,\n    duracao_ms = EXCLUDED.duracao_ms,\n    response_payload = EXCLUDED.response_payload,\n    finished_at = NOW()\n  RETURNING id AS call_id\n)\nSELECT COALESCE((SELECT call_id::text FROM ins LIMIT 1), '') AS call_id, $9::text AS payload;",
         "options": {
           "queryReplacement": "={{ [ String($('Normalizar entrada').first().json.meetingId || ''), String($json.fase || 'analise'), Number($json.rodada || 1), 'r' + String($json.rodada || 1) + ':sociologo_urbano:' + String($json.fase || 'analise') + ':' + String($execution.id), String($execution.id), String($json.status || 'erro'), Math.max(0, Date.now() - Number($('Normalizar entrada').first().json.startedAtMs || Date.now())), JSON.stringify({ sessionId: $('Normalizar entrada').first().json.sessionId, rodada: $('Normalizar entrada').first().json.rodada, fase: $('Normalizar entrada').first().json.fase, pergunta: $('Normalizar entrada').first().json.pergunta }), JSON.stringify($json) ] }}"
         }
