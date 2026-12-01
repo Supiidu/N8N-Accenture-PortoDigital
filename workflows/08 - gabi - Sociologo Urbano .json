@@ -276,7 +276,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ $('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json : $('Resposta de entrada inválida').first().json }}",
+        "responseBody": "={{ JSON.stringify($('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json : $('Resposta de entrada inválida').first().json) }}",
         "options": {
           "responseCode": "={{ ($('Normalizar resposta').isExecuted ? $('Normalizar resposta').first().json.status : 'erro') === 'erro' ? 400 : 200 }}"
         }
@@ -284,7 +284,7 @@
       "id": "928b90cf-6243-43ab-a3e8-e3ff9444a003",
       "name": "Respond to Webhook",
       "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
+      "typeVersion": 1.5,
       "position": [
         1680,
         0
