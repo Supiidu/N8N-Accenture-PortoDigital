@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityvision.local/schemas/agent-response-v2.json",
+  "title": "CityVision AI — Envelope de Resposta de Especialista (v2)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "agente",
+    "responsavel",
+    "sessionId",
+    "rodada",
+    "fase",
+    "status",
+    "resposta",
+    "output",
+    "dados",
+    "validacao"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "agente": {
+      "type": "string",
+      "enum": [
+        "urbanista",
+        "economista_urbano",
+        "infraestrutura",
+        "mobilidade",
+        "ambientalista",
+        "apresentador",
+        "sociologo"
+      ]
+    },
+    "responsavel": { "type": "string", "minLength": 1 },
+    "sessionId": { "type": "string", "minLength": 1 },
+    "rodada": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "fase": {
+      "type": "string",
+      "enum": ["apresentacao", "analise", "deliberacao", "revisao", "consolidacao", "entrega"]
+    },
+    "status": { "type": "string", "enum": ["ok", "erro"] },
+    "resposta": { "type": "string", "minLength": 1 },
+    "output": { "type": "string", "minLength": 1 },
+    "validacao": {
+      "type": "object",
+      "required": ["valido", "obrigatorio", "erros"],
+      "properties": {
+        "valido": { "type": "boolean" },
+        "obrigatorio": { "type": "boolean" },
+        "erros": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "dados": {
+      "type": ["object", "null"],
+      "required": ["propostas", "conflitos", "indicadores", "pendencias"],
+      "properties": {
+        "propostas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "titulo",
+              "escopo",
+              "prioridade",
+              "problemas_atendidos",
+              "area_m2",
+              "capex_brl",
+              "opex_anual_brl",
+              "origem_custo",
+              "premissas",
+              "dependencias",
+              "riscos"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "titulo": { "type": "string", "minLength": 1 },
+              "escopo": { "type": "string", "minLength": 1 },
+              "prioridade": { "type": "string", "enum": ["alta", "media", "baixa"] },
+              "problemas_atendidos": { "type": "array", "items": { "type": "string" } },
+              "area_m2": { "type": ["number", "null"], "minimum": 0 },
+              "capex_brl": { "type": ["number", "null"], "minimum": 0 },
+              "opex_anual_brl": { "type": ["number", "null"], "minimum": 0 },
+              "origem_custo": {
+                "type": "string",
+                "enum": ["fornecido", "hipotese", "estimativa", "verificado", "a_medir"]
+              },
+              "referencia": { "type": ["string", "null"] },
+              "premissas": { "type": "array", "items": { "type": "string" } },
+              "dependencias": { "type": "array", "items": { "type": "string" } },
+              "riscos": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "conflitos": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string", "minLength": 1 },
+              {
+                "type": "object",
+                "required": ["descricao"],
+                "properties": {
+                  "descricao": { "type": "string", "minLength": 1 },
+                  "agentes": { "type": "array", "items": { "type": "string" } },
+                  "alternativa": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "indicadores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["nome", "origem"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "baseline": { "type": ["string", "number", "null"] },
+              "meta": { "type": ["string", "number", "null"] },
+              "unidade": { "type": ["string", "null"] },
+              "origem": {
+                "type": "string",
+                "enum": ["fornecido", "hipotese", "estimativa", "verificado", "a_medir"]
+              }
+            }
+          }
+        },
+        "pendencias": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
