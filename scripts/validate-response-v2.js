@@ -141,7 +141,9 @@ function buildResponseV2({ agente, responsavel, entrada, rawOutput }) {
     } else {
       parsed.conflitos.forEach((c, i) => {
         const validStr = typeof c === 'string' && c.trim().length > 0;
-        const validObj = c && typeof c === 'object' && !Array.isArray(c) && typeof c.descricao === 'string' && c.descricao.trim().length > 0;
+        const desc = c && typeof c === 'object' && !Array.isArray(c) ? (c.descricao || c.motivo || c.conflito || c.titulo || '') : '';
+        const validObj = typeof desc === 'string' && desc.trim().length > 0;
+        if (validObj && !c.descricao) c.descricao = desc.trim();
         if (!validStr && !validObj) erros.push(`conflitos[${i}] deve ser texto ou objeto com descricao.`);
       });
     }
