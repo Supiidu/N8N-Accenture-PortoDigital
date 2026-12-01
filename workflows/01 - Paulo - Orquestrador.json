@@ -25,6 +25,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -66,6 +70,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -107,6 +115,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -136,7 +148,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        480,
+        540,
         0
       ],
       "id": "a560630f-0891-4506-8ef0-df0c3a4d6768",
@@ -180,6 +192,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -221,6 +237,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -262,6 +282,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -343,6 +367,10 @@
             {
               "name": "pergunta",
               "value": "={{ $fromAI('pergunta','Solicitação concisa e autocontida: briefing relevante, dados numéricos, IDs das intervenções, decisões e conflitos pertinentes. Evite transcrever respostas completas ou repetir contexto. Preserve valores, unidades e premissas.','string') }}"
+            },
+            {
+              "name": "meetingId",
+              "value": "={{ String($('Registrar Início Reunião').first().json.meeting_id || '') }}"
             }
           ]
         },
@@ -399,6 +427,52 @@
         260
       ],
       "id": "c17a2000-2026-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO cityvision.meetings (session_id, status, fase_atual, rodada_atual, schema_version, git_commit)\nVALUES ($1, 'em_andamento', 'analise', 1, 2, $2)\nON CONFLICT (session_id) DO UPDATE SET status = 'em_andamento', git_commit = COALESCE(EXCLUDED.git_commit, cityvision.meetings.git_commit)\nRETURNING id AS meeting_id, session_id, $3::text AS \"chatInput\";",
+        "options": {
+          "queryReplacement": "={{ [ String($json.sessionId || ('exec-' + $execution.id)), 'ad37153', String($json.chatInput || '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        340,
+        0
+      ],
+      "id": "c17a1000-2026-4000-8100-000000000001",
+      "name": "Registrar Início Reunião",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE cityvision.meetings\nSET status = 'concluida', finished_at = NOW()\nWHERE id = $1::uuid\nRETURNING id AS meeting_id, status, $2::text AS output;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Registrar Início Reunião').first().json.meeting_id), String($json.output || '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        780,
+        0
+      ],
+      "id": "c17a1000-2026-4000-8100-000000000002",
+      "name": "Registrar Fim Reunião",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -440,7 +514,7 @@
       "main": [
         [
           {
-            "node": "ORQUESTRADOR",
+            "node": "Registrar Início Reunião",
             "type": "main",
             "index": 0
           }
@@ -541,6 +615,28 @@
           {
             "node": "ORQUESTRADOR",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Início Reunião": {
+      "main": [
+        [
+          {
+            "node": "ORQUESTRADOR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ORQUESTRADOR": {
+      "main": [
+        [
+          {
+            "node": "Registrar Fim Reunião",
+            "type": "main",
             "index": 0
           }
         ]
