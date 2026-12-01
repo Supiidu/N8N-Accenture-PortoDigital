@@ -1,0 +1,132 @@
+{
+  "name": "CityVision AI — Teste Persistência SQL",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cityvision/teste-sql",
+        "authentication": "none",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c17a1000-2026-4000-9900-000000000001",
+      "name": "Webhook Teste SQL",
+      "webhookId": "99000000-2026-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO cityvision.meetings (project_id, session_id, status, fase_atual, rodada_atual, schema_version)\nSELECT id, $1, 'em_andamento', 'analise', 1, 2\nFROM cityvision.projects WHERE slug = 'vila-esperanca-teste'\nON CONFLICT (session_id) DO UPDATE SET status = 'em_andamento'\nRETURNING id AS meeting_id, session_id, status;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body?.sessionId || 'teste-sql-n8n-01') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "c17a1000-2026-4000-9900-000000000002",
+      "name": "Registrar Reunião",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO cityvision.agent_calls (meeting_id, agente, fase, rodada, task_key, attempt, n8n_execution_id, estado, modelo, duracao_ms, request_payload, response_payload, finished_at)\nVALUES ($1::uuid, 'urbanista', 'analise', 1, 'r1:urbanista:inicial', 1, $2, 'concluida', 'nvidia/nemotron-3.5-bolt-e4b', 1200, $3::jsonb, $4::jsonb, NOW())\nON CONFLICT (meeting_id, task_key, attempt) DO UPDATE SET estado = EXCLUDED.estado, finished_at = NOW()\nRETURNING id AS call_id, meeting_id, agente, estado;",
+        "options": {
+          "queryReplacement": "={{ [ $json.meeting_id, String($execution.id), JSON.stringify({ pergunta: 'Teste parametrizado' }), JSON.stringify({ schemaVersion: 2, status: 'ok' }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        0
+      ],
+      "id": "c17a1000-2026-4000-9900-000000000003",
+      "name": "Registrar Chamada",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT m.session_id, m.status AS meeting_status, c.agente, c.task_key, c.estado AS call_status, c.response_payload\nFROM cityvision.meetings m\nJOIN cityvision.agent_calls c ON c.meeting_id = m.id\nWHERE m.id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $json.meeting_id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        780,
+        0
+      ],
+      "id": "c17a1000-2026-4000-9900-000000000004",
+      "name": "Consultar Auditoria",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Teste SQL": {
+      "main": [
+        [
+          {
+            "node": "Registrar Reunião",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Reunião": {
+      "main": [
+        [
+          {
+            "node": "Registrar Chamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Chamada": {
+      "main": [
+        [
+          {
+            "node": "Consultar Auditoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "cvtestesql000001"
+}
