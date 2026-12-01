@@ -55,6 +55,7 @@ Desenvolvido na residência tecnológica **Accenture & Porto Digital**, o projet
   - `nvidia/nemotron-3.5-bolt-e4b` — alocado nos seis especialistas setoriais e de comunicação para baixa latência em chamadas paralelas (**Urbanista**, **Engenheira de Infraestrutura**, **Especialista em Mobilidade**, **Ambientalista**, **Apresentador de Projeto** e **Socióloga Urbana**).
 - **Banco de Dados e Busca Normativa:** **PostgreSQL 16** (`postgres:16-alpine`) dedicado em rede Docker isolada (`postgres-cityvision`), com índices `GIN(to_tsvector('portuguese', ...))` e JSONB.
 - **Validação e Testes Locais:** **Node.js** (scripts em [scripts/](scripts/) para testes unitários do Contrato v2, validação aritmética de planos e *smoke test* E2E dos 7 especialistas) e [JSON Schema Draft 2020-12](schemas/agent-response-v2.json).
+- **Painel Analítico de Resultados (`app/`):** interface web **somente leitura** em **React 18 + Vite + Tailwind CSS + Lucide Icons** (`app/client`, Design System *Polaris Soft*) servida por API **Node.js + Express + `pg`** (`app/server`) conectada ao PostgreSQL em sessão `transaction_read_only=on`.
 
 ---
 
@@ -367,6 +368,19 @@ curl -X POST http://127.0.0.1:5678/webhook/cityvision/economista \
 | `node -e "const v = require('./scripts/validate-plan'); ..."` | [validate-plan.js](scripts/validate-plan.js) | Biblioteca determinística compartilhada com o Orquestrador e o Apresentador (`validateConsolidatedPlan` e `validateDeliveryReport`). |
 | `node scripts/apply-v2-pilots.js` | [apply-v2-pilots.js](scripts/apply-v2-pilots.js) | Utilitário de sincronização de `systemMessage` e código de normalização v2 nos workflows pilotos. |
 
+### 4. Iniciar o Painel Analítico de Resultados (`app/`)
+
+A aplicação em [app/](app/) é um visualizador analítico **somente leitura** das reuniões gravadas no PostgreSQL (`127.0.0.1:5433`, lendo as credenciais de `/home/matheus/n8n/.env.cityvision` ou do caminho apontado em `CITYVISION_ENV_FILE`):
+
+```bash
+cd app
+npm install
+npm run dev
+```
+
+- **Frontend (React + Vite):** `http://127.0.0.1:5173` (4 abas: *Resumo Executivo*, *Deliberação por Rodadas*, *Matriz Orçamentária & Propostas* e *Base Normativa*)
+- **Backend Read-Only (Express + `pg`):** `http://127.0.0.1:3001` (`GET /api/meetings`, `GET /api/meetings/:id` e `GET /api/knowledge`)
+
 ---
 
 ## Estrutura do repositório
@@ -374,6 +388,10 @@ curl -X POST http://127.0.0.1:5678/webhook/cityvision/economista \
 ```text
 .
 ├── README.md
+├── app/
+│   ├── package.json                     # Workspaces (npm run dev sobe API + cliente Vite)
+│   ├── client/                          # SPA React + Vite + Tailwind CSS (Design System Polaris Soft)
+│   └── server/                          # API Express + pg em modo estrito transaction_read_only=on
 ├── database/
 │   ├── migrations/
 │   │   ├── 001_initial.sql              # Schema cityvision: projects, meetings e agent_calls
