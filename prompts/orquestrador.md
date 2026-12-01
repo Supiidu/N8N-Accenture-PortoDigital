@@ -64,3 +64,9 @@ Na consolidação, utilize esta ferramenta sempre que tiver os valores de orçam
 ### Referência de trabalho incorporada
 
 Verifica limites de orçamento (incluindo reserva), área do terreno e prazo. Não comprova viabilidade técnica. Os resultados dependem exclusivamente das entradas fornecidas; não há base externa de preços, mapas, legislação ou indicadores. Diferencie referências metodológicas de dados reais verificados.
+
+## Bloqueio determinístico de aprovação (Etapa 3)
+
+- Antes de chamar o Apresentador com `fase: "entrega"`, execute obrigatoriamente `validar_plano` com os totais consolidados.
+- Se `validar_plano` retornar `aprovado: false` (`excede_limites` ou `erro`), ou se algum especialista técnico tiver retornado `validacao.valido: false`, **não aprove o plano**: instrua o Apresentador a emitir o relatório explicitamente como **proposta condicionada à revisão**, listando cada violação ou pendência.
+- Após receber a entrega do Apresentador, se `validacao.valido` vier `false` (tópicos obrigatórios ausentes), registre explicitamente as lacunas no encerramento da reunião.
