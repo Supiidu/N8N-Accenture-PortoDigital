@@ -157,7 +157,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "public": true
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.5,
@@ -489,6 +490,55 @@
       ],
       "id": "c17a1000-2026-4000-8400-000000000001",
       "name": "Controlador de Estado Híbrido"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cityvision/orquestrador",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        20,
+        220
+      ],
+      "id": "c17a1000-2026-4000-8500-000000000010",
+      "name": "Webhook Orquestrador",
+      "webhookId": "cityvision-orquestrador-api"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\nconst sessionId = String(body.sessionId || body.session_id || ('api-' + $execution.id)).trim();\nconst chatInput = String(body.chatInput || body.pergunta || body.mensagem || body.briefing || '').trim();\nreturn [{ json: { sessionId, chatInput, viaWebhook: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ],
+      "id": "c17a1000-2026-4000-8500-000000000011",
+      "name": "Normalizar Webhook Orq"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n      status: 'ok',\n      meetingId: $('Controlador de Estado Híbrido').first().json.meeting_id,\n      sessionId: $('Controlador de Estado Híbrido').first().json.session_id,\n      modo: $('Controlador de Estado Híbrido').first().json.modo_orquestracao,\n      rodada: $('Controlador de Estado Híbrido').first().json.rodada_atual,\n      output: $('ORQUESTRADOR').first().json.output\n    }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        120
+      ],
+      "id": "c17a1000-2026-4000-8500-000000000012",
+      "name": "Responder Webhook Orq"
     }
   ],
   "pinData": {},
@@ -663,6 +713,39 @@
         [
           {
             "node": "ORQUESTRADOR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Orquestrador": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Webhook Orq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Webhook Orq": {
+      "main": [
+        [
+          {
+            "node": "Registrar Início Reunião",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Fim Reunião": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook Orq",
             "type": "main",
             "index": 0
           }
