@@ -58,6 +58,18 @@
               "name": "propostas_anteriores",
               "value": "={{ JSON.stringify($json.body?.propostas_anteriores ?? $json.propostas_anteriores ?? []) }}",
               "type": "string"
+            },
+            {
+              "id": "c17a1000-2026-4000-8000-000000000217",
+              "name": "meetingId",
+              "value": "={{ String($json.body?.meetingId ?? $json.meetingId ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "c17a1000-2026-4000-8000-000000000218",
+              "name": "startedAtMs",
+              "value": "={{ Date.now() }}",
+              "type": "number"
             }
           ]
         },
@@ -263,15 +275,16 @@
     },
     {
       "parameters": {
-        "respondWith": "firstIncomingItem",
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Normalizar resposta').first().json) }}",
         "options": {
-          "responseCode": "={{ $json.status === 'erro' ? 400 : 200 }}"
+          "responseCode": "={{ $('Normalizar resposta').first().json.status === 'erro' ? 400 : 200 }}"
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1560,
         0
       ],
       "id": "9d270549-9324-487f-a161-c4858c777caf",
@@ -292,6 +305,29 @@
         320
       ],
       "id": "c17a2000-2026-4000-8000-000000000002"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (\n  INSERT INTO cityvision.agent_calls (\n    meeting_id, agente, fase, rodada, task_key, attempt, n8n_execution_id,\n    estado, modelo, duracao_ms, request_payload, response_payload, finished_at\n  )\n  SELECT\n    m.id,\n    'urbanista',\n    $2,\n    $3::int,\n    $4,\n    1,\n    $5,\n    CASE WHEN $6 = 'ok' THEN 'concluida' ELSE 'falhou' END,\n    'nvidia/nemotron-3.5-bolt-e4b',\n    GREATEST(0, $7::int),\n    $8::jsonb,\n    $9::jsonb,\n    NOW()\n  FROM cityvision.meetings m\n  WHERE $1 ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'\n    AND m.id = $1::uuid\n  ON CONFLICT (meeting_id, task_key, attempt) DO UPDATE SET\n    estado = EXCLUDED.estado,\n    duracao_ms = EXCLUDED.duracao_ms,\n    response_payload = EXCLUDED.response_payload,\n    finished_at = NOW()\n  RETURNING id AS call_id\n)\nSELECT COALESCE((SELECT call_id::text FROM ins LIMIT 1), '') AS call_id;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Normalizar entrada').first().json.meetingId || ''), String($json.fase || 'analise'), Number($json.rodada || 1), 'r' + String($json.rodada || 1) + ':urbanista:' + String($json.fase || 'analise') + ':' + String($execution.id), String($execution.id), String($json.status || 'erro'), Math.max(0, Date.now() - Number($('Normalizar entrada').first().json.startedAtMs || Date.now())), JSON.stringify({ sessionId: $('Normalizar entrada').first().json.sessionId, rodada: $('Normalizar entrada').first().json.rodada, fase: $('Normalizar entrada').first().json.fase, pergunta: $('Normalizar entrada').first().json.pergunta }), JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        -80
+      ],
+      "id": "c17a1000-2026-4000-8200-000000000001",
+      "name": "Registrar Chamada SQL",
+      "credentials": {
+        "postgres": {
+          "id": "ZjqncKSywRdijaq0",
+          "name": "CityVision Postgres App"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -362,7 +398,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Registrar Chamada SQL",
             "type": "main",
             "index": 0
           }
@@ -408,6 +444,17 @@
           {
             "node": "Agente IA",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Chamada SQL": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
             "index": 0
           }
         ]
