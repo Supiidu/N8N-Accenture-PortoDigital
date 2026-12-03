@@ -59,7 +59,7 @@ Desenvolvido na residência tecnológica **Accenture & Porto Digital**, o projet
 - **Painel Analítico de Resultados (`app/`):** interface web **somente leitura** em **React 18 + Vite + Tailwind CSS + Lucide Icons** (`app/client`, Design System *Polaris Soft*) servida por API **Node.js + Express + `pg`** (`app/server`) conectada ao PostgreSQL em sessão `transaction_read_only=on`.
 
 ---
-## Instalação automatizada (recomendada)
+### Instalação automatizada (recomendada)
 
 Os scripts `setup.sh` (Linux/macOS) e `setup.ps1` (Windows PowerShell) automatizam toda a subida local do ambiente:
 
@@ -71,7 +71,7 @@ Os scripts `setup.sh` (Linux/macOS) e `setup.ps1` (Windows PowerShell) automatiz
 **1. Clone o repositório e entre na pasta:**
 
 ```bash
-git clone https://github.com/Supiidu/N8N-Accenture-PortoDigital.git
+git clone [https://github.com/Supiidu/N8N-Accenture-PortoDigital.git](https://github.com/Supiidu/N8N-Accenture-PortoDigital.git)
 cd N8N-Accenture-PortoDigital
 ```
 
@@ -91,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 **3. Passos finais na interface do n8n (`http://127.0.0.1:5678`):**
 1. Configure a credencial **OpenAI API (NVIDIA NIM)**: Base URL `https://integrate.api.nvidia.com/v1`, sua chave de API NVIDIA NIM e opção *Responses API* desativada.
-2. Configure a credencial **Postgres (`CityVision Postgres App`)**: Host `postgres-cityvision`, Porta `5432`, Banco `cityvision`, Usuário `cityvision_app` e a senha definida em `.env.cityvision`.
+2. Configure a credencial **Postgres (`CityVision Postgres App`)**: Host `postgres-cityvision`, Porta `5432`, Banco `cityvision`, Usuário `cityvision_app` e a senha definida na variável `CITYVISION_APP_PASSWORD` dentro do arquivo `.env.cityvision` (por padrão, `TROCAR_SENHA_APP` caso você não tenha editado o arquivo antes de rodar o script).
 3. Vincule as credenciais nos workflows importados e ative os especialistas (`02` a `08`) antes de testar o Orquestrador (`01`).
 
 ---
