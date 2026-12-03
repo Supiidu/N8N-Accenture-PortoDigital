@@ -15,7 +15,7 @@ Desenvolvido na residência tecnológica **Accenture & Porto Digital**, o projet
 
 - [Principais recursos](#principais-recursos)
 - [Stack tecnológica e modelos](#stack-tecnológica-e-modelos)
-- [Instalação](#instalação-automatica)
+- [Instalação](#instalação-automatizada-recomendada)
 - [Arquitetura e orquestração híbrida](#arquitetura-e-orquestração-híbrida)
   - [Fluxo do Orquestrador e deliberação em rodadas](#fluxo-do-orquestrador-e-deliberação-em-rodadas)
   - [Pipeline padronizado dos especialistas](#pipeline-padronizado-dos-especialistas)
