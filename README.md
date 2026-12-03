@@ -15,6 +15,7 @@ Desenvolvido na residência tecnológica **Accenture & Porto Digital**, o projet
 
 - [Principais recursos](#principais-recursos)
 - [Stack tecnológica e modelos](#stack-tecnológica-e-modelos)
+- [Instalação](#instalação-automatica)
 - [Arquitetura e orquestração híbrida](#arquitetura-e-orquestração-híbrida)
   - [Fluxo do Orquestrador e deliberação em rodadas](#fluxo-do-orquestrador-e-deliberação-em-rodadas)
   - [Pipeline padronizado dos especialistas](#pipeline-padronizado-dos-especialistas)
@@ -56,6 +57,42 @@ Desenvolvido na residência tecnológica **Accenture & Porto Digital**, o projet
 - **Banco de Dados e Busca Normativa:** **PostgreSQL 16** (`postgres:16-alpine`) dedicado em rede Docker isolada (`postgres-cityvision`), com índices `GIN(to_tsvector('portuguese', ...))` e JSONB.
 - **Validação e Testes Locais:** **Node.js** (scripts em [scripts/](scripts/) para testes unitários do Contrato v2, validação aritmética de planos e *smoke test* E2E dos 7 especialistas) e [JSON Schema Draft 2020-12](schemas/agent-response-v2.json).
 - **Painel Analítico de Resultados (`app/`):** interface web **somente leitura** em **React 18 + Vite + Tailwind CSS + Lucide Icons** (`app/client`, Design System *Polaris Soft*) servida por API **Node.js + Express + `pg`** (`app/server`) conectada ao PostgreSQL em sessão `transaction_read_only=on`.
+
+---
+## Instalação automatizada (recomendada)
+
+Os scripts `setup.sh` (Linux/macOS) e `setup.ps1` (Windows PowerShell) automatizam toda a subida local do ambiente:
+
+- Verificam o Docker e o Docker Compose (e tentam instalar/iniciar automaticamente o Docker no Linux ou o Docker Desktop no Windows caso não estejam presentes).
+- Geram o `.env.cityvision` (a partir de `infrastructure/postgres/.env.cityvision.example`) e o `docker-compose.yml` unificado (`postgres:16-alpine` + `n8n`).
+- Criam a role restrita `cityvision_app`, aplicam as migrações SQL em ordem (`001` a `003`), concedem permissões no schema `cityvision` e carregam as 28 normas da base de conhecimento (`database/seeds/`).
+- Importam os workflows de `workflows/` diretamente para o n8n.
+
+**1. Clone o repositório e entre na pasta:**
+
+```bash
+git clone https://github.com/Supiidu/N8N-Accenture-PortoDigital.git
+cd N8N-Accenture-PortoDigital
+```
+
+**2. Execute o script correspondente ao seu sistema:**
+
+* **Linux / macOS:**
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+* **Windows (PowerShell):**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+*(Se for a primeira instalação do Docker Desktop no Windows, reinicie o computador quando solicitado e rode o comando novamente).*
+
+**3. Passos finais na interface do n8n (`[http://127.0.0.1:5678](http://127.0.0.1:5678)`):**
+1. Configure a credencial **OpenAI API (NVIDIA NIM)**: Base URL `[https://integrate.api.nvidia.com/v1](https://integrate.api.nvidia.com/v1)`, sua chave de API NVIDIA NIM e opção *Responses API* desativada.
+2. Configure a credencial **Postgres (`CityVision Postgres App`)**: Host `postgres-cityvision`, Porta `5432`, Banco `cityvision`, Usuário `cityvision_app` e a senha definida em `.env.cityvision`.
+3. Vincule as credenciais nos workflows importados e ative os especialistas (`02` a `08`) antes de testar o Orquestrador (`01`).
 
 ---
 
