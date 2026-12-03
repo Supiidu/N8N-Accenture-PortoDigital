@@ -89,8 +89,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 *(Se for a primeira instalação do Docker Desktop no Windows, reinicie o computador quando solicitado e rode o comando novamente).*
 
-**3. Passos finais na interface do n8n (`[http://127.0.0.1:5678](http://127.0.0.1:5678)`):**
-1. Configure a credencial **OpenAI API (NVIDIA NIM)**: Base URL `[https://integrate.api.nvidia.com/v1](https://integrate.api.nvidia.com/v1)`, sua chave de API NVIDIA NIM e opção *Responses API* desativada.
+**3. Passos finais na interface do n8n (`http://127.0.0.1:5678`):**
+1. Configure a credencial **OpenAI API (NVIDIA NIM)**: Base URL `https://integrate.api.nvidia.com/v1`, sua chave de API NVIDIA NIM e opção *Responses API* desativada.
 2. Configure a credencial **Postgres (`CityVision Postgres App`)**: Host `postgres-cityvision`, Porta `5432`, Banco `cityvision`, Usuário `cityvision_app` e a senha definida em `.env.cityvision`.
 3. Vincule as credenciais nos workflows importados e ative os especialistas (`02` a `08`) antes de testar o Orquestrador (`01`).
 
